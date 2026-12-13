@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>打工人摸鱼模拟器 · Office Survivor</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="game" class="game">
+
+  <!-- ============ START ============ -->
+  <section id="screen-start" class="screen active">
+    <div class="start-card">
+      <div class="start-eyebrow">HKU · AI, Algorithms and Online Markets</div>
+      <h1 class="title">打工人摸鱼模拟器</h1>
+      <div class="subtitle">OFFICE SURVIVOR · 老板在巡逻，你在摸鱼</div>
+      <p class="intro">实习最后一天。<br>办公室一整排工位，老板来回踱步。<br>你要一边摸鱼，一边在他回头前<strong>做出正确反应</strong>。</p>
+
+      <div class="mini-office" aria-hidden="true">
+        <div class="mini-boss">👔</div>
+        <div class="mini-cubs">
+          <span>🧑‍💻</span><span>👩‍💻</span><span class="me">🫠</span><span>🧑‍💻</span><span>👩‍💻</span><span>🧔‍♂️</span>
+        </div>
+        <div class="mini-cap">一排工位 · 老板巡逻 · 你坐第 3 个</div>
+      </div>
+
+      <div class="how-strip">
+        <div class="how"><span>👀</span><b>老板靠近</b></div>
+        <div class="how"><span>⚡</span><b>红灯一亮</b></div>
+        <div class="how"><span>⌨️</span><b>立刻反应</b></div>
+        <div class="how"><span>🎯</span><b>别被抓包</b></div>
+      </div>
+
+      <div class="goal-pitch">
+        <div class="goal-pitch-title">🎯 今天的目标：闯过 5 关 + 通过转正考核</div>
+        <div class="goal-pitch-items">
+          <span>📊 KPI ≥ 70</span><span>🤝 信任 ≥ 60</span><span>😊 快乐 ≥ 30</span><span>👀 危险 ≤ 55</span>
+        </div>
+        <div class="goal-pitch-note">撑到 18:00 且四项同时达标才转正 · 每关评级给星，能拿多高段位？</div>
+      </div>
+
+      <div class="mode-row">
+        <div class="mode-switch">
+          <button class="mode-btn active" data-mode="daily">📅 每日挑战</button>
+          <button class="mode-btn" data-mode="random">🎲 自由练习</button>
+        </div>
+        <div class="seed-tag" id="seed-tag">今日种子 #—</div>
+      </div>
+      <div class="daily-note">每日挑战：全班同一套随机序列，比谁段位高 · 自由练习：每局重新随机</div>
+
+      <button id="btn-start" class="btn btn-primary">开始上班 ▶</button>
+      <button id="btn-guide" class="btn btn-ghost">玩法说明（11 种反应）</button>
+
+      <div class="board-box">
+        <div class="board-head">🏆 本机排行榜 <span id="board-mode">每日挑战</span></div>
+        <div id="board-list" class="board-list"><div class="board-empty">还没有战绩 —— 第一个上榜吧</div></div>
+      </div>
+      <div class="start-foot">纯看反应，不用填表 · 建议用电脑键盘 · 按住 / 乱按都会被抓</div>
+    </div>
+  </section>
+
+  <!-- ============ GUIDE ============ -->
+  <section id="screen-guide" class="screen">
+    <div class="panel guide-panel">
+      <h2>玩法说明 · 40 秒上手</h2>
+      <p class="guide-lead">你坐在开放办公室的第 3 个工位。老板 <b>Tony</b> 会在过道里来回巡逻，随时可能靠近、回头、站到你背后。<b>红灯一亮，就必须立刻做对应反应</b>——不同状况要做的动作不一样，按错、按慢、乱按都会被抓包。</p>
+      <div class="guide-grid" id="guide-grid"><!-- JS 生成 8 种反应说明 --></div>
+      <div class="guide-tip">💡 关键：<b>没有一种反应是靠"一直按着"</b>——有的要快按一下，有的要左右交替，有的反而要<b>忍住别动（键盘、鼠标都不能碰，晃鼠标也会被抓）</b>，有的要精准松手。节奏随关卡逐步加快，练几次就能摸到诀窍。</div>
+      <button class="btn btn-primary" data-goto="screen-start">返回</button>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="screen-game" class="screen">
+    <div class="hud">
+      <div class="hud-top">
+        <div class="clock-wrap">
+          <span class="clock-label">TIME</span>
+          <span id="clock" class="clock">09:00</span>
+          <span id="phase" class="phase">刚打卡</span>
+        </div>
+        <div class="hud-score">
+          <div class="sc-item"><span>分数</span><b id="v-score">0</b></div>
+          <div class="sc-item"><span>连击</span><b id="v-combo">0</b></div>
+          <div class="hud-tools">
+            <button id="btn-sound" class="icon-btn" title="音效开关">🔊</button>
+            <button id="btn-pause" class="icon-btn" title="暂停">⏸</button>
+          </div>
+        </div>
+      </div>
+      <div class="level-strip">
+        <div class="level-badge" id="level-badge">第 1 关</div>
+        <div class="level-name" id="level-name">摸鱼热身</div>
+        <div class="level-dots" id="level-dots"></div>
+        <div class="level-stars" id="level-stars">⭐ 0 / 15</div>
+      </div>
+      <div class="timeline"><div id="timeline-fill" class="timeline-fill"></div></div>
+      <div class="stats">
+        <div class="stat" data-stat="work"><span class="stat-ico">📊</span><div class="stat-body"><div class="stat-top"><span>KPI</span><span id="v-work">10</span></div><div class="bar"><i id="b-work"></i></div><div id="f-work" class="float"></div></div></div>
+        <div class="stat trust-stat" data-stat="trust"><span class="stat-ico">🤝</span><div class="stat-body"><div class="stat-top"><span>信任</span><span id="v-trust">40</span></div><div class="bar"><i id="b-trust"></i></div><div id="f-trust" class="float"></div></div></div>
+        <div class="stat" data-stat="happy"><span class="stat-ico">😊</span><div class="stat-body"><div class="stat-top"><span>快乐</span><span id="v-happy">60</span></div><div class="bar"><i id="b-happy"></i></div><div id="f-happy" class="float"></div></div></div>
+        <div class="stat danger-stat" data-stat="susp"><span class="stat-ico">👀</span><div class="stat-body"><div class="stat-top"><span>危险</span><span id="v-susp">安全</span></div><div class="bar"><i id="b-susp"></i></div><div id="f-susp" class="float"></div></div></div>
+      </div>
+      <div class="goal-check">
+        <div class="goal-check-head"><span>🎯 转正考核</span><span id="goal-summary">0 / 4 项达标</span></div>
+        <div class="goal-chips">
+          <span class="goal-chip" id="gc-work">📊 KPI <b>10/70</b></span>
+          <span class="goal-chip" id="gc-trust">🤝 信任 <b>40/60</b></span>
+          <span class="goal-chip" id="gc-happy">😊 快乐 <b>60/30</b></span>
+          <span class="goal-chip" id="gc-susp">👀 危险 <b>0/55</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="office" id="office">
+
+        <!-- ceiling lights -->
+        <div class="ceiling">
+          <span class="lamp"></span><span class="lamp"></span><span class="lamp"></span><span class="lamp"></span>
+        </div>
+
+        <!-- back wall: window + decorations -->
+        <div class="backwall">
+          <div class="window">
+            <div class="sky" id="sky"><span class="cloud c1"></span><span class="cloud c2"></span><span class="sun" id="sun"></span></div>
+            <div class="win-frame"></div>
+          </div>
+          <div class="slogan">今日也要<strong>元气满满</strong>！</div>
+          <div class="watercooler"><span>🚰</span></div>
+          <div class="plant-big">🪴</div>
+          <div class="wall-clock" id="wall-clock">09:00</div>
+        </div>
+
+        <!-- aisle: boss patrols here -->
+        <div class="aisle">
+          <div class="aisle-line"></div>
+          <div class="boss" id="boss">
+            <div class="boss-gaze" id="boss-gaze"></div>
+            <div class="boss-tag">Tony · 老板</div>
+            <div class="boss-figure" id="boss-figure">
+              <div class="boss-head">👨‍💼</div>
+              <div class="boss-body">👔</div>
+              <div class="boss-legs"><i class="bl"></i><i class="br"></i></div>
+              <div class="boss-shadow"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- a row of cubicles -->
+        <div class="cubicles" id="cubicles"><!-- JS generates 6 cubicles --></div>
+
+        <!-- ambient situation banner -->
+        <div class="situation-banner" id="situation-banner"></div>
+
+        <!-- alarm when boss near -->
+        <div class="alarm hidden" id="alarm">⚠ 老 板 靠 近</div>
+
+        <!-- red vignette -->
+        <div class="vignette" id="vignette"></div>
+
+        <!-- COMBO -->
+        <div class="combo-badge hidden" id="combo-badge">🔥 ×2</div>
+
+        <!-- ============ REACTION ============ -->
+        <div class="reaction-layer hidden" id="reaction-layer">
+          <div class="rx-flash" id="rx-flash"></div>
+          <div class="rx-card" id="rx-card">
+            <div class="rx-top">
+              <div class="rx-emoji" id="rx-emoji">👔</div>
+              <div class="rx-headtext">
+                <div class="rx-title" id="rx-title"></div>
+                <div class="rx-sub" id="rx-sub"></div>
+              </div>
+              <div class="rx-count" id="rx-count">2.0</div>
+            </div>
+            <div class="rx-timer"><i id="rx-fill"></i></div>
+            <div class="rx-body" id="rx-body"></div>
+            <div class="rx-foot" id="rx-foot"></div>
+          </div>
+        </div>
+
+        <!-- GRADE -->
+        <div class="grade-layer hidden" id="grade-layer"></div>
+
+        <!-- BOSS FACE CRASH (on miss) -->
+        <div class="face-crash hidden" id="face-crash">
+          <div class="crash-face">👨‍💼</div>
+          <div class="crash-word">被 抓 到 了 ！</div>
+        </div>
+
+        <!-- LEVEL INTRO -->
+        <div class="level-intro hidden" id="level-intro">
+          <div class="li-num" id="li-num">LEVEL 1</div>
+          <div class="li-name" id="li-name">摸鱼热身</div>
+          <div class="li-desc" id="li-desc"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="statusbar">
+      <div class="fish-status"><span class="fish-dot"></span><span>正在摸鱼：</span><b id="fish-name">刷 手机</b><span class="fish-emoji" id="fish-emoji">📱</span></div>
+      <div class="status-hint" id="status-hint">老板在巡逻 — 盯紧他的位置</div>
+    </div>
+  </section>
+
+  <!-- ============ ENDING ============ -->
+  <section id="screen-end" class="screen">
+    <div class="panel end-panel">
+      <div id="end-badge" class="end-badge">🏆</div>
+      <div class="end-label">今日结局</div>
+      <h2 id="end-title">摸鱼大师</h2>
+      <p id="end-line" class="end-line"></p>
+      <div class="rank-panel">
+        <div class="rank-badge" id="rank-badge">B</div>
+        <div class="rank-side">
+          <div class="rank-label" id="rank-label">段位评定</div>
+          <div class="rank-stars" id="rank-stars">⭐ 0 / 15</div>
+          <div class="rank-next" id="rank-next">再冲一冲就能上 A</div>
+        </div>
+      </div>
+      <div class="star-track" id="star-track"></div>
+      <div id="diagnosis" class="diagnosis"></div>
+      <div class="report">
+        <div class="report-head">YOUR DAILY WORK REPORT<br><span>今日打工报告</span></div>
+        <div id="report-rows" class="report-rows"></div>
+      </div>
+      <div id="achievements" class="achievements"></div>
+      <div id="end-board" class="end-board"></div>
+      <div class="end-actions">
+        <button id="btn-again" class="btn btn-primary">再挑战一次 ↻</button>
+        <button id="btn-share" class="btn btn-ghost">复制战绩挑战同学</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="game.js"></script>
+</body>
+</html>
